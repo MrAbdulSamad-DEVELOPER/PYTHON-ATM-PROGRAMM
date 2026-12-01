@@ -7,8 +7,8 @@ A simple ATM simulator written in Python.
 - PIN authentication (default PIN: `1234`)
 - Check balance
 - Deposit and withdraw money
-- Transaction history
-- Balance saved to a JSON file so it persists between runs
+- Transaction history — saved to a JSON file, so it survives restarts
+- Balance and transaction history saved to a JSON file so they persist between runs
 
 ## Run it
 
@@ -26,4 +26,4 @@ python -m unittest test_atm.py -v
 
 - `atm.py` — the ATM class and the command-line menu
 - `test_atm.py` — unit tests (9 tests)
-- `balance.json` — created automatically to store the balance
+- `balance.json` — created automatically to store the balance and transaction history

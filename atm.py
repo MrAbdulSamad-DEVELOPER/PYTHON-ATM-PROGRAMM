@@ -3,7 +3,7 @@
 Features:
 - PIN authentication (default PIN 1234)
 - Check balance, deposit, withdraw
-- Transaction history
+- Transaction history (saved to disk, so it survives restarts)
 - Persistent balance saved to a JSON file
 """
 
@@ -18,19 +18,22 @@ class ATM:
     def __init__(self, pin=DEFAULT_PIN, balance_file=BALANCE_FILE):
         self._pin = pin
         self.balance_file = balance_file
-        self.balance = self._load_balance()
         self.history = []
+        self.balance = self._load_balance()
 
     def _load_balance(self):
         if os.path.exists(self.balance_file):
             with open(self.balance_file) as f:
                 data = json.load(f)
+                history = data.get("history", [])
+                if isinstance(history, list):
+                    self.history = list(history)
                 return data.get("balance", 0)
         return 0
 
     def _save_balance(self):
         with open(self.balance_file, "w") as f:
-            json.dump({"balance": self.balance}, f)
+            json.dump({"balance": self.balance, "history": self.history}, f)
 
     def authenticate(self, pin):
         return pin == self._pin
