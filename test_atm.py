@@ -75,6 +75,26 @@ class TestATM(unittest.TestCase):
         self.assertEqual(fresh.check_balance(), 250)
         self.assertEqual(fresh.get_history(), [])
 
+    def test_three_wrong_pins_lock_account(self):
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertFalse(self.atm.authenticate("1111"))
+        self.assertFalse(self.atm.authenticate("2222"))
+        self.assertTrue(self.atm.locked)
+
+    def test_correct_pin_after_lockout_still_denied(self):
+        for _ in range(3):
+            self.atm.authenticate("0000")
+        self.assertFalse(self.atm.authenticate("1234"))
+
+    def test_successful_auth_resets_failed_attempts(self):
+        self.atm.authenticate("0000")
+        self.atm.authenticate("0000")
+        self.assertTrue(self.atm.authenticate("1234"))
+        self.assertFalse(self.atm.locked)
+        self.atm.authenticate("0000")
+        self.atm.authenticate("0000")
+        self.assertFalse(self.atm.locked)
+
 
 if __name__ == "__main__":
     unittest.main()

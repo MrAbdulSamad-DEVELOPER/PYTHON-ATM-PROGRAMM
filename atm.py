@@ -1,7 +1,7 @@
 """Simple ATM simulator.
 
 Features:
-- PIN authentication (default PIN 1234)
+- PIN authentication (default PIN 1234, locked after 3 failed attempts)
 - Check balance, deposit, withdraw
 - Transaction history (saved to disk, so it survives restarts)
 - Persistent balance saved to a JSON file
@@ -12,12 +12,15 @@ import os
 
 DEFAULT_PIN = "1234"
 BALANCE_FILE = "balance.json"
+MAX_PIN_ATTEMPTS = 3
 
 
 class ATM:
-    def __init__(self, pin=DEFAULT_PIN, balance_file=BALANCE_FILE):
+    def __init__(self, pin=DEFAULT_PIN, balance_file=BALANCE_FILE, max_attempts=MAX_PIN_ATTEMPTS):
         self._pin = pin
         self.balance_file = balance_file
+        self.max_attempts = max_attempts
+        self._failed_attempts = 0
         self.history = []
         self.balance = self._load_balance()
 
@@ -35,8 +38,18 @@ class ATM:
         with open(self.balance_file, "w") as f:
             json.dump({"balance": self.balance, "history": self.history}, f)
 
+    @property
+    def locked(self):
+        return self._failed_attempts >= self.max_attempts
+
     def authenticate(self, pin):
-        return pin == self._pin
+        if self.locked:
+            return False
+        if pin == self._pin:
+            self._failed_attempts = 0
+            return True
+        self._failed_attempts += 1
+        return False
 
     def check_balance(self):
         return self.balance
@@ -69,9 +82,13 @@ class ATM:
 
 def main():
     atm = ATM()
-    pin = input("Enter your PIN: ")
-    if not atm.authenticate(pin):
+    for _ in range(MAX_PIN_ATTEMPTS):
+        pin = input("Enter your PIN: ")
+        if atm.authenticate(pin):
+            break
         print("Wrong PIN. Access denied.")
+    else:
+        print("Too many failed attempts. Your card has been retained.")
         return
     print("Welcome!")
     while True:

@@ -4,7 +4,7 @@ A simple ATM simulator written in Python.
 
 ## Features
 
-- PIN authentication (default PIN: `1234`)
+- PIN authentication (default PIN: `1234`, locked after 3 failed attempts)
 - Check balance
 - Deposit and withdraw money
 - Transaction history — saved to a JSON file, so it survives restarts
