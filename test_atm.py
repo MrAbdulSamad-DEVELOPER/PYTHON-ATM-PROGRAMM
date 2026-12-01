@@ -1,5 +1,6 @@
 """Tests for the ATM simulator."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -57,6 +58,22 @@ class TestATM(unittest.TestCase):
         self.atm.deposit(700)
         fresh = ATM(balance_file=self.tmp.name)
         self.assertEqual(fresh.check_balance(), 700)
+
+    def test_history_persists_to_file(self):
+        self.atm.deposit(500)
+        self.atm.withdraw(200)
+        fresh = ATM(balance_file=self.tmp.name)
+        history = fresh.get_history()
+        self.assertEqual(len(history), 2)
+        self.assertIn("Deposited 500", history[0])
+        self.assertIn("Withdrew 200", history[1])
+
+    def test_old_balance_file_without_history_loads(self):
+        with open(self.tmp.name, "w") as f:
+            json.dump({"balance": 250}, f)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 250)
+        self.assertEqual(fresh.get_history(), [])
 
 
 if __name__ == "__main__":
