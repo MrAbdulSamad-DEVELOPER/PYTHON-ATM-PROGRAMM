@@ -10,6 +10,7 @@ A simple ATM simulator written in Python.
 - Transaction history — saved to a JSON file, so it survives restarts
 - Balance and transaction history saved to a JSON file so they persist between runs
 - Change your PIN (menu option 5, saved to disk so it survives restarts)
+- A damaged balance file no longer crashes the app — it starts fresh with a zero balance
 
 ## Run it
 
