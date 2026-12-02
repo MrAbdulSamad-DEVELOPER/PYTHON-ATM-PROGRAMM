@@ -5,6 +5,7 @@ Features:
 - Check balance, deposit, withdraw
 - Transaction history (saved to disk, so it survives restarts)
 - Persistent balance saved to a JSON file
+- Change your PIN (menu option 5)
 """
 
 import json
@@ -31,12 +32,15 @@ class ATM:
                 history = data.get("history", [])
                 if isinstance(history, list):
                     self.history = list(history)
+                saved_pin = data.get("pin")
+                if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
+                    self._pin = saved_pin
                 return data.get("balance", 0)
         return 0
 
     def _save_balance(self):
         with open(self.balance_file, "w") as f:
-            json.dump({"balance": self.balance, "history": self.history}, f)
+            json.dump({"balance": self.balance, "history": self.history, "pin": self._pin}, f)
 
     @property
     def locked(self):
@@ -50,6 +54,17 @@ class ATM:
             return True
         self._failed_attempts += 1
         return False
+
+    def change_pin(self, old_pin, new_pin):
+        if self.locked:
+            raise ValueError("Account is locked.")
+        if old_pin != self._pin:
+            raise ValueError("Current PIN is incorrect.")
+        if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isdigit():
+            raise ValueError("New PIN must be a 4-digit number.")
+        self._pin = new_pin
+        self._save_balance()
+        return True
 
     def check_balance(self):
         return self.balance
@@ -92,7 +107,7 @@ def main():
         return
     print("Welcome!")
     while True:
-        print("\n1. Check Balance  2. Deposit  3. Withdraw  4. History  5. Exit")
+        print("\n1. Check Balance  2. Deposit  3. Withdraw  4. History  5. Change PIN  6. Exit")
         choice = input("Choose an option: ")
         if choice == "1":
             print(f"Balance: {atm.check_balance()}")
@@ -114,6 +129,14 @@ def main():
             if not atm.get_history():
                 print("No transactions yet.")
         elif choice == "5":
+            try:
+                old_pin = input("Enter your current PIN: ")
+                new_pin = input("Enter your new 4-digit PIN: ")
+                atm.change_pin(old_pin, new_pin)
+                print("PIN changed successfully.")
+            except ValueError as e:
+                print(f"Error: {e}")
+        elif choice == "6":
             print("Thank you. Goodbye!")
             break
         else:
