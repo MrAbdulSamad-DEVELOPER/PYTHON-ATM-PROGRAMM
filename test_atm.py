@@ -123,6 +123,33 @@ class TestATM(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.atm.change_pin("1234", "5678")
 
+    def test_corrupt_balance_file_starts_fresh(self):
+        with open(self.tmp.name, "w") as f:
+            f.write("{not valid json")
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+        self.assertEqual(fresh.get_history(), [])
+
+    def test_empty_balance_file_starts_fresh(self):
+        with open(self.tmp.name, "w") as f:
+            f.write("")
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+
+    def test_non_object_balance_file_starts_fresh(self):
+        with open(self.tmp.name, "w") as f:
+            f.write("[1, 2, 3]")
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+
+    def test_deposit_after_corrupt_file_rewrites_valid_file(self):
+        with open(self.tmp.name, "w") as f:
+            f.write("corrupt")
+        fresh = ATM(balance_file=self.tmp.name)
+        fresh.deposit(100)
+        reloaded = ATM(balance_file=self.tmp.name)
+        self.assertEqual(reloaded.check_balance(), 100)
+
 
 if __name__ == "__main__":
     unittest.main()
