@@ -95,6 +95,34 @@ class TestATM(unittest.TestCase):
         self.atm.authenticate("0000")
         self.assertFalse(self.atm.locked)
 
+    def test_change_pin_with_correct_old_pin(self):
+        self.assertTrue(self.atm.change_pin("1234", "5678"))
+        self.assertTrue(self.atm.authenticate("5678"))
+        self.assertFalse(self.atm.authenticate("1234"))
+
+    def test_change_pin_wrong_old_pin_fails(self):
+        with self.assertRaises(ValueError):
+            self.atm.change_pin("0000", "5678")
+        self.assertTrue(self.atm.authenticate("1234"))
+
+    def test_change_pin_invalid_new_pin_fails(self):
+        for bad in ("123", "12345", "12a4", ""):
+            with self.assertRaises(ValueError):
+                self.atm.change_pin("1234", bad)
+        self.assertTrue(self.atm.authenticate("1234"))
+
+    def test_changed_pin_persists_to_file(self):
+        self.atm.change_pin("1234", "9876")
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertTrue(fresh.authenticate("9876"))
+        self.assertFalse(fresh.authenticate("1234"))
+
+    def test_change_pin_when_locked_fails(self):
+        for _ in range(3):
+            self.atm.authenticate("0000")
+        with self.assertRaises(ValueError):
+            self.atm.change_pin("1234", "5678")
+
 
 if __name__ == "__main__":
     unittest.main()
