@@ -27,15 +27,20 @@ class ATM:
 
     def _load_balance(self):
         if os.path.exists(self.balance_file):
-            with open(self.balance_file) as f:
-                data = json.load(f)
-                history = data.get("history", [])
-                if isinstance(history, list):
-                    self.history = list(history)
-                saved_pin = data.get("pin")
-                if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
-                    self._pin = saved_pin
-                return data.get("balance", 0)
+            try:
+                with open(self.balance_file) as f:
+                    data = json.load(f)
+            except (json.JSONDecodeError, OSError):
+                return 0
+            if not isinstance(data, dict):
+                return 0
+            history = data.get("history", [])
+            if isinstance(history, list):
+                self.history = list(history)
+            saved_pin = data.get("pin")
+            if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
+                self._pin = saved_pin
+            return data.get("balance", 0)
         return 0
 
     def _save_balance(self):
