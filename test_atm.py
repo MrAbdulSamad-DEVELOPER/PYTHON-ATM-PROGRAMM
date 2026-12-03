@@ -46,6 +46,28 @@ class TestATM(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.atm.deposit("100")
 
+    def test_deposit_nan_fails(self):
+        with self.assertRaises(ValueError):
+            self.atm.deposit(float("nan"))
+        self.assertEqual(self.atm.check_balance(), 0)
+
+    def test_deposit_inf_fails(self):
+        with self.assertRaises(ValueError):
+            self.atm.deposit(float("inf"))
+        self.assertEqual(self.atm.check_balance(), 0)
+
+    def test_withdraw_nan_fails(self):
+        self.atm.deposit(500)
+        with self.assertRaises(ValueError):
+            self.atm.withdraw(float("nan"))
+        self.assertEqual(self.atm.check_balance(), 500)
+
+    def test_withdraw_inf_fails(self):
+        self.atm.deposit(500)
+        with self.assertRaises(ValueError):
+            self.atm.withdraw(float("inf"))
+        self.assertEqual(self.atm.check_balance(), 500)
+
     def test_history_records_transactions(self):
         self.atm.deposit(500)
         self.atm.withdraw(200)
