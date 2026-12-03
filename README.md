@@ -12,6 +12,7 @@ A simple ATM simulator written in Python.
 - Change your PIN (menu option 5, saved to disk so it survives restarts)
 - A damaged balance file no longer crashes the app — it starts fresh with a zero balance
 - Non-finite amounts (NaN and infinity) are rejected in deposit and withdraw
+- Amounts are rounded to 2 decimal places, so depositing 0.1 three times gives exactly 0.3
 
 ## Run it
 
@@ -28,5 +29,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (27 tests)
+- `test_atm.py` — unit tests (31 tests)
 - `balance.json` — created automatically to store the balance and transaction history
