@@ -68,6 +68,27 @@ class TestATM(unittest.TestCase):
             self.atm.withdraw(float("inf"))
         self.assertEqual(self.atm.check_balance(), 500)
 
+    def test_three_small_deposits_equal_0_3(self):
+        self.assertEqual(self.atm.deposit(0.1), 0.1)
+        self.assertEqual(self.atm.deposit(0.1), 0.2)
+        self.assertEqual(self.atm.deposit(0.1), 0.3)
+        self.assertEqual(self.atm.check_balance(), 0.3)
+
+    def test_withdraw_small_amounts_leave_exact_balance(self):
+        self.atm.deposit(1)
+        self.assertEqual(self.atm.withdraw(0.1), 0.9)
+        self.assertEqual(self.atm.withdraw(0.1), 0.8)
+        self.assertEqual(self.atm.withdraw(0.1), 0.7)
+
+    def test_deposit_rounds_amount_to_two_decimals(self):
+        self.assertEqual(self.atm.deposit(0.126), 0.13)
+        self.assertEqual(self.atm.check_balance(), 0.13)
+
+    def test_withdraw_rounds_amount_to_two_decimals(self):
+        self.atm.deposit(10)
+        self.assertEqual(self.atm.withdraw(0.126), 9.87)
+        self.assertEqual(self.atm.check_balance(), 9.87)
+
     def test_history_records_transactions(self):
         self.atm.deposit(500)
         self.atm.withdraw(200)
