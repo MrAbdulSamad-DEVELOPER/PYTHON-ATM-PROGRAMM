@@ -7,6 +7,7 @@ Features:
 - Persistent balance saved to a JSON file
 - Change your PIN (menu option 5)
 - Non-finite amounts (NaN and infinity) are rejected in deposit and withdraw
+- Amounts are rounded to 2 decimal places in deposit and withdraw
 """
 
 import json
@@ -47,7 +48,7 @@ class ATM:
 
     def _save_balance(self):
         with open(self.balance_file, "w") as f:
-            json.dump({"balance": self.balance, "history": self.history, "pin": self._pin}, f)
+            json.dump({"balance": round(self.balance, 2), "history": self.history, "pin": self._pin}, f)
 
     @property
     def locked(self):
@@ -81,9 +82,10 @@ class ATM:
             raise TypeError("Amount must be a number.")
         if not math.isfinite(amount):
             raise ValueError("Deposit amount must be a finite number.")
+        amount = round(amount, 2)
         if amount <= 0:
             raise ValueError("Deposit amount must be positive.")
-        self.balance += amount
+        self.balance = round(self.balance + amount, 2)
         self.history.append(f"Deposited {amount}")
         self._save_balance()
         return self.balance
@@ -93,11 +95,12 @@ class ATM:
             raise TypeError("Amount must be a number.")
         if not math.isfinite(amount):
             raise ValueError("Withdrawal amount must be a finite number.")
+        amount = round(amount, 2)
         if amount <= 0:
             raise ValueError("Withdrawal amount must be positive.")
         if amount > self.balance:
             raise ValueError("Insufficient funds.")
-        self.balance -= amount
+        self.balance = round(self.balance - amount, 2)
         self.history.append(f"Withdrew {amount}")
         self._save_balance()
         return self.balance
