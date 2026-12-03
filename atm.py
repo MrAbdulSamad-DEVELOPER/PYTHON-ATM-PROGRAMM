@@ -6,9 +6,11 @@ Features:
 - Transaction history (saved to disk, so it survives restarts)
 - Persistent balance saved to a JSON file
 - Change your PIN (menu option 5)
+- Non-finite amounts (NaN and infinity) are rejected in deposit and withdraw
 """
 
 import json
+import math
 import os
 
 DEFAULT_PIN = "1234"
@@ -77,6 +79,8 @@ class ATM:
     def deposit(self, amount):
         if not isinstance(amount, (int, float)) or isinstance(amount, bool):
             raise TypeError("Amount must be a number.")
+        if not math.isfinite(amount):
+            raise ValueError("Deposit amount must be a finite number.")
         if amount <= 0:
             raise ValueError("Deposit amount must be positive.")
         self.balance += amount
@@ -87,6 +91,8 @@ class ATM:
     def withdraw(self, amount):
         if not isinstance(amount, (int, float)) or isinstance(amount, bool):
             raise TypeError("Amount must be a number.")
+        if not math.isfinite(amount):
+            raise ValueError("Withdrawal amount must be a finite number.")
         if amount <= 0:
             raise ValueError("Withdrawal amount must be positive.")
         if amount > self.balance:
