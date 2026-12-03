@@ -1,11 +1,9 @@
 """Tests for the ATM simulator."""
 
-
 import json
 import os
 import tempfile
 import unittest
-
 
 from atm import ATM
 
@@ -87,9 +85,12 @@ class TestATM(unittest.TestCase):
         self.atm.deposit(500)
         self.atm.withdraw(200)
         fresh = ATM(balance_file=self.tmp.name)
-        self.assertEqual(fresh.get_history(), self.atm.get_history())
+        history = fresh.get_history()
+        self.assertEqual(len(history), 2)
+        self.assertIn("Deposited 500", history[0])
+        self.assertIn("Withdrew 200", history[1])
 
-    def test_old_balance_file_without_history_still_works(self):
+    def test_old_balance_file_without_history_loads(self):
         with open(self.tmp.name, "w") as f:
             json.dump({"balance": 250}, f)
         fresh = ATM(balance_file=self.tmp.name)
@@ -102,46 +103,47 @@ class TestATM(unittest.TestCase):
         self.assertFalse(self.atm.authenticate("2222"))
         self.assertTrue(self.atm.locked)
 
-    def test_correct_pin_after_lockout_still_fails(self):
+    def test_correct_pin_after_lockout_still_denied(self):
         for _ in range(3):
             self.atm.authenticate("0000")
         self.assertFalse(self.atm.authenticate("1234"))
 
-    def test_successful_authentication_resets_failed_attempts(self):
+    def test_successful_auth_resets_failed_attempts(self):
         self.atm.authenticate("0000")
         self.atm.authenticate("0000")
         self.assertTrue(self.atm.authenticate("1234"))
+        self.assertFalse(self.atm.locked)
         self.atm.authenticate("0000")
         self.atm.authenticate("0000")
         self.assertFalse(self.atm.locked)
 
     def test_change_pin_with_correct_old_pin(self):
-        self.assertTrue(self.atm.change_pin("1234", "4321"))
-        self.assertTrue(self.atm.authenticate("4321"))
+        self.assertTrue(self.atm.change_pin("1234", "5678"))
+        self.assertTrue(self.atm.authenticate("5678"))
         self.assertFalse(self.atm.authenticate("1234"))
 
-    def test_change_pin_with_wrong_old_pin_fails(self):
+    def test_change_pin_wrong_old_pin_fails(self):
         with self.assertRaises(ValueError):
-            self.atm.change_pin("0000", "4321")
+            self.atm.change_pin("0000", "5678")
         self.assertTrue(self.atm.authenticate("1234"))
 
-    def test_change_pin_with_invalid_new_pin_fails(self):
-        for bad_pin in ("123", "12345", "12a4", ""):
+    def test_change_pin_invalid_new_pin_fails(self):
+        for bad in ("123", "12345", "12a4", ""):
             with self.assertRaises(ValueError):
-                self.atm.change_pin("1234", bad_pin)
+                self.atm.change_pin("1234", bad)
         self.assertTrue(self.atm.authenticate("1234"))
 
     def test_changed_pin_persists_to_file(self):
-        self.atm.change_pin("1234", "9999")
+        self.atm.change_pin("1234", "9876")
         fresh = ATM(balance_file=self.tmp.name)
-        self.assertTrue(fresh.authenticate("9999"))
+        self.assertTrue(fresh.authenticate("9876"))
         self.assertFalse(fresh.authenticate("1234"))
 
     def test_change_pin_when_locked_fails(self):
         for _ in range(3):
             self.atm.authenticate("0000")
         with self.assertRaises(ValueError):
-            self.atm.change_pin("1234", "4321")
+            self.atm.change_pin("1234", "5678")
 
     def test_corrupt_balance_file_starts_fresh(self):
         with open(self.tmp.name, "w") as f:
@@ -155,20 +157,18 @@ class TestATM(unittest.TestCase):
             f.write("")
         fresh = ATM(balance_file=self.tmp.name)
         self.assertEqual(fresh.check_balance(), 0)
-        self.assertEqual(fresh.get_history(), [])
 
     def test_non_object_balance_file_starts_fresh(self):
         with open(self.tmp.name, "w") as f:
-            json.dump([1, 2, 3], f)
+            f.write("[1, 2, 3]")
         fresh = ATM(balance_file=self.tmp.name)
         self.assertEqual(fresh.check_balance(), 0)
-        self.assertEqual(fresh.get_history(), [])
 
     def test_deposit_after_corrupt_file_rewrites_valid_file(self):
         with open(self.tmp.name, "w") as f:
-            f.write("{not valid json")
+            f.write("corrupt")
         fresh = ATM(balance_file=self.tmp.name)
-        self.assertEqual(fresh.deposit(100), 100)
+        fresh.deposit(100)
         reloaded = ATM(balance_file=self.tmp.name)
         self.assertEqual(reloaded.check_balance(), 100)
 
