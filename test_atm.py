@@ -192,6 +192,32 @@ class TestATM(unittest.TestCase):
         fresh.deposit(100)
         reloaded = ATM(balance_file=self.tmp.name)
         self.assertEqual(reloaded.check_balance(), 100)
+    def test_string_balance_in_file_starts_at_zero(self):
+        with open(self.tmp.name, "w") as f:
+            json.dump({"balance": "not-a-number", "history": [], "pin": "1234"}, f)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+        self.assertEqual(fresh.deposit(100), 100)
+
+    def test_negative_balance_in_file_starts_at_zero(self):
+        with open(self.tmp.name, "w") as f:
+            json.dump({"balance": -500, "history": [], "pin": "1234"}, f)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+        fresh.deposit(50)
+        self.assertEqual(fresh.withdraw(10), 40)
+
+    def test_non_finite_balance_in_file_starts_at_zero(self):
+        with open(self.tmp.name, "w") as f:
+            f.write('{"balance": NaN, "history": [], "pin": "1234"}')
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
+
+    def test_boolean_balance_in_file_starts_at_zero(self):
+        with open(self.tmp.name, "w") as f:
+            json.dump({"balance": True, "history": [], "pin": "1234"}, f)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 0)
 
 
 if __name__ == "__main__":
