@@ -8,6 +8,8 @@ Features:
 - Change your PIN (menu option 5)
 - Non-finite amounts (NaN and infinity) are rejected in deposit and withdraw
 - Amounts are rounded to 2 decimal places in deposit and withdraw
+- A saved balance that is not a finite, non-negative number (e.g. a
+  corrupted balance.json) is ignored and the balance starts at 0
 """
 
 import json
@@ -43,7 +45,15 @@ class ATM:
             saved_pin = data.get("pin")
             if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
                 self._pin = saved_pin
-            return data.get("balance", 0)
+            balance = data.get("balance", 0)
+            if (
+                isinstance(balance, bool)
+                or not isinstance(balance, (int, float))
+                or not math.isfinite(balance)
+                or balance < 0
+            ):
+                return 0
+            return balance
         return 0
 
     def _save_balance(self):
