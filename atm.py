@@ -10,6 +10,7 @@ Features:
 - Amounts are rounded to 2 decimal places in deposit and withdraw
 - A saved balance that is not a finite, non-negative number (e.g. a
   corrupted balance.json) is ignored and the balance starts at 0
+- Non-string entries in a saved transaction history are ignored on load
 """
 
 import json
@@ -41,7 +42,7 @@ class ATM:
                 return 0
             history = data.get("history", [])
             if isinstance(history, list):
-                self.history = list(history)
+                self.history = [entry for entry in history if isinstance(entry, str)]
             saved_pin = data.get("pin")
             if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
                 self._pin = saved_pin
