@@ -220,5 +220,13 @@ class TestATM(unittest.TestCase):
         self.assertEqual(fresh.check_balance(), 0)
 
 
-if __name__ == "__main__":
+    def test_non_string_history_entries_are_ignored(self):
+        with open(self.tmp.name, "w") as f:
+                        json.dump({"balance": 50, "history": [123, "Deposited 10", None, ["x"]], "pin": "1234"}, f)
+                    fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.get_history(), ["Deposited 10"])
+        self.assertEqual(fresh.check_balance(), 50)
+    
+    
+    if __name__ == "__main__":
     unittest.main()

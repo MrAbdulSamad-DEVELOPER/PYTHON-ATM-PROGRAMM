@@ -30,5 +30,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (35 tests)
+- `test_atm.py` — unit tests (36 tests)
 - `balance.json` — created automatically to store the balance and transaction history
