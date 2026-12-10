@@ -154,6 +154,11 @@ class TestATM(unittest.TestCase):
                 self.atm.change_pin("1234", bad)
         self.assertTrue(self.atm.authenticate("1234"))
 
+    def test_change_pin_non_ascii_digits_fails(self):
+        with self.assertRaises(ValueError):
+            self.atm.change_pin("1234", "²³⁴⁵")
+        self.assertTrue(self.atm.authenticate("1234"))
+
     def test_changed_pin_persists_to_file(self):
         self.atm.change_pin("1234", "9876")
         fresh = ATM(balance_file=self.tmp.name)
