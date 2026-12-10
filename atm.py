@@ -44,7 +44,7 @@ class ATM:
             if isinstance(history, list):
                 self.history = [entry for entry in history if isinstance(entry, str)]
             saved_pin = data.get("pin")
-            if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isdigit():
+            if isinstance(saved_pin, str) and len(saved_pin) == 4 and saved_pin.isascii() and saved_pin.isdigit():
                 self._pin = saved_pin
             balance = data.get("balance", 0)
             if (
@@ -79,7 +79,7 @@ class ATM:
             raise ValueError("Account is locked.")
         if old_pin != self._pin:
             raise ValueError("Current PIN is incorrect.")
-        if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isdigit():
+        if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isascii() or not new_pin.isdigit():
             raise ValueError("New PIN must be a 4-digit number.")
         self._pin = new_pin
         self._save_balance()
