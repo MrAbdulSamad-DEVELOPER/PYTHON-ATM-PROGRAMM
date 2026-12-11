@@ -233,5 +233,28 @@ class TestATM(unittest.TestCase):
         self.assertEqual(fresh.check_balance(), 50)
     
     
+    def test_failed_save_leaves_old_balance_file_intact(self):
+        self.atm.deposit(250)
+        with open(self.tmp.name) as f:
+            before = f.read()
+        original_dump = json.dump
+        def crashing_dump(*args, **kwargs):
+            raise OSError("simulated disk failure")
+        json.dump = crashing_dump
+        try:
+            with self.assertRaises(OSError):
+                self.atm.deposit(10)
+        finally:
+            json.dump = original_dump
+        with open(self.tmp.name) as f:
+            self.assertEqual(f.read(), before)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 250)
+    def test_save_leaves_no_temp_files(self):
+        self.atm.deposit(100)
+        directory = os.path.dirname(self.tmp.name)
+        leftovers = [name for name in os.listdir(directory) if name.startswith(".balance-")]
+        self.assertEqual(leftovers, [])
+
 if __name__ == "__main__":
     unittest.main()
