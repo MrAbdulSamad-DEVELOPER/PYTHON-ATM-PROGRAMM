@@ -10,12 +10,14 @@ Features:
 - Amounts are rounded to 2 decimal places in deposit and withdraw
 - A saved balance that is not a finite, non-negative number (e.g. a
   corrupted balance.json) is ignored and the balance starts at 0
+- Balance is saved atomically (write to a temp file, then replace), so a crash mid-save cannot corrupt balance.json and wipe the balance
 - Non-string entries in a saved transaction history are ignored on load
 """
 
 import json
 import math
 import os
+import tempfile
 
 DEFAULT_PIN = "1234"
 BALANCE_FILE = "balance.json"
@@ -58,8 +60,19 @@ class ATM:
         return 0
 
     def _save_balance(self):
-        with open(self.balance_file, "w") as f:
-            json.dump({"balance": round(self.balance, 2), "history": self.history, "pin": self._pin}, f)
+        data = {"balance": round(self.balance, 2), "history": self.history, "pin": self._pin}
+        directory = os.path.dirname(os.path.abspath(self.balance_file))
+        fd, tmp_path = tempfile.mkstemp(dir=directory, prefix=".balance-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(data, f)
+            os.replace(tmp_path, self.balance_file)
+        except BaseException:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
 
     @property
     def locked(self):
