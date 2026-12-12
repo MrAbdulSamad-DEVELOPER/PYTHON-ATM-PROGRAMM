@@ -165,6 +165,22 @@ class TestATM(unittest.TestCase):
         self.assertTrue(fresh.authenticate("9876"))
         self.assertFalse(fresh.authenticate("1234"))
 
+    def test_wrong_old_pin_in_change_pin_counts_toward_lockout(self):
+        for _ in range(3):
+            with self.assertRaises(ValueError):
+                self.atm.change_pin("9999", "5678")
+        self.assertTrue(self.atm.locked)
+        self.assertFalse(self.atm.authenticate("1234"))
+
+    def test_successful_change_pin_resets_failed_attempts(self):
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertTrue(self.atm.change_pin("1234", "5678"))
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertFalse(self.atm.locked)
+        self.assertTrue(self.atm.authenticate("5678"))
+
     def test_change_pin_when_locked_fails(self):
         for _ in range(3):
             self.atm.authenticate("0000")
