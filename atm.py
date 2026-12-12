@@ -12,6 +12,7 @@ Features:
   corrupted balance.json) is ignored and the balance starts at 0
 - Balance is saved atomically (write to a temp file, then replace), so a crash mid-save cannot corrupt balance.json and wipe the balance
 - Non-string entries in a saved transaction history are ignored on load
+- Wrong current-PIN entries in Change PIN count toward the same lockout as failed logins, so the PIN cannot be brute-forced through the change-PIN option
 """
 
 import json
@@ -91,9 +92,11 @@ class ATM:
         if self.locked:
             raise ValueError("Account is locked.")
         if old_pin != self._pin:
+            self._failed_attempts += 1
             raise ValueError("Current PIN is incorrect.")
         if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isascii() or not new_pin.isdigit():
             raise ValueError("New PIN must be a 4-digit number.")
+        self._failed_attempts = 0
         self._pin = new_pin
         self._save_balance()
         return True
