@@ -25,6 +25,19 @@ class TestATM(unittest.TestCase):
     def test_authenticate_wrong_pin(self):
         self.assertFalse(self.atm.authenticate("0000"))
 
+    def test_invalid_starting_pin_fails(self):
+        for bad_pin in ("abc", "123", "12345", 1234, None):
+            with self.assertRaises(ValueError):
+                ATM(pin=bad_pin, balance_file=self.tmp.name)
+
+    def test_invalid_max_attempts_fails(self):
+        for bad_limit in (0, -1):
+            with self.assertRaises(ValueError):
+                ATM(balance_file=self.tmp.name, max_attempts=bad_limit)
+        for bad_limit in ("3", 2.5, True, None):
+            with self.assertRaises(TypeError):
+                ATM(balance_file=self.tmp.name, max_attempts=bad_limit)
+
     def test_deposit_increases_balance(self):
         self.assertEqual(self.atm.deposit(500), 500)
         self.assertEqual(self.atm.check_balance(), 500)

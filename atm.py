@@ -13,6 +13,7 @@ Features:
 - Balance is saved atomically (write to a temp file, then replace), so a crash mid-save cannot corrupt balance.json and wipe the balance
 - Non-string entries in a saved transaction history are ignored on load
 - Wrong current-PIN entries in Change PIN count toward the same lockout as failed logins, so the PIN cannot be brute-forced through the change-PIN option
+- The starting PIN and max-attempts limit are validated when an ATM is created, so a bad value cannot lock the account instantly or crash the lockout check
 """
 
 import json
@@ -27,6 +28,12 @@ MAX_PIN_ATTEMPTS = 3
 
 class ATM:
     def __init__(self, pin=DEFAULT_PIN, balance_file=BALANCE_FILE, max_attempts=MAX_PIN_ATTEMPTS):
+        if not isinstance(pin, str) or len(pin) != 4 or not pin.isascii() or not pin.isdigit():
+            raise ValueError("PIN must be a 4-digit number.")
+        if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
+            raise TypeError("Max attempts must be an integer.")
+        if max_attempts < 1:
+            raise ValueError("Max attempts must be at least 1.")
         self._pin = pin
         self.balance_file = balance_file
         self.max_attempts = max_attempts

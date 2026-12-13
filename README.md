@@ -17,6 +17,7 @@ A simple ATM simulator written in Python.
 - A saved balance that is not a finite, non-negative number (e.g. a tampered balance file) is ignored and the balance starts at 0
 - Balance is saved atomically, so an interrupted save cannot corrupt the file and wipe the balance
 - Wrong current-PIN entries in Change PIN count toward the same 3-attempt lockout as failed logins
+- The starting PIN must be 4 ASCII digits and the max-attempts limit a positive integer, checked when the ATM is created
 
 ## Run it
 
@@ -33,5 +34,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (41 tests)
+- `test_atm.py` — unit tests (43 tests)
 - `balance.json` — created automatically to store the balance and transaction history
