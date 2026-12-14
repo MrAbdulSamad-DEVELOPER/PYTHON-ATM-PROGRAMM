@@ -14,6 +14,8 @@ Features:
 - Non-string entries in a saved transaction history are ignored on load
 - Wrong current-PIN entries in Change PIN count toward the same lockout as failed logins, so the PIN cannot be brute-forced through the change-PIN option
 - The starting PIN and max-attempts limit are validated when an ATM is created, so a bad value cannot lock the account instantly or crash the lockout check
+- A deposit that would overflow the balance to infinity is rejected, so the saved balance can never become non-finite and reset to 0 on restart
+
 """
 
 import json
@@ -119,7 +121,10 @@ class ATM:
         amount = round(amount, 2)
         if amount <= 0:
             raise ValueError("Deposit amount must be positive.")
-        self.balance = round(self.balance + amount, 2)
+        new_balance = round(self.balance + amount, 2)
+        if not math.isfinite(new_balance):
+            raise ValueError("Deposit amount is too large.")
+        self.balance = new_balance
         self.history.append(f"Deposited {amount}")
         self._save_balance()
         return self.balance

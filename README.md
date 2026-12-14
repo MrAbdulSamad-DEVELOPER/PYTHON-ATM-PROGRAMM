@@ -18,6 +18,7 @@ A simple ATM simulator written in Python.
 - Balance is saved atomically, so an interrupted save cannot corrupt the file and wipe the balance
 - Wrong current-PIN entries in Change PIN count toward the same 3-attempt lockout as failed logins
 - The starting PIN must be 4 ASCII digits and the max-attempts limit a positive integer, checked when the ATM is created
+- A deposit that would overflow the balance to infinity is rejected, so the saved balance can never reset to 0 on restart
 
 ## Run it
 
@@ -34,5 +35,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (43 tests)
+- `test_atm.py` — unit tests (45 tests)
 - `balance.json` — created automatically to store the balance and transaction history
