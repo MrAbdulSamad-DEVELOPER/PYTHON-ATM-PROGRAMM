@@ -285,5 +285,20 @@ class TestATM(unittest.TestCase):
         leftovers = [name for name in os.listdir(directory) if name.startswith(".balance-")]
         self.assertEqual(leftovers, [])
 
+    def test_deposit_that_would_overflow_balance_is_rejected(self):
+        self.atm.deposit(1e308)
+        with self.assertRaises(ValueError):
+            self.atm.deposit(1e308)
+        self.assertEqual(self.atm.check_balance(), 1e308)
+        self.assertEqual(self.atm.get_history(), ["Deposited 1e+308"])
+
+    def test_rejected_overflow_deposit_keeps_saved_balance(self):
+        self.atm.deposit(1e308)
+        with self.assertRaises(ValueError):
+            self.atm.deposit(1e308)
+        fresh = ATM(balance_file=self.tmp.name)
+        self.assertEqual(fresh.check_balance(), 1e308)
+
+
 if __name__ == "__main__":
     unittest.main()
