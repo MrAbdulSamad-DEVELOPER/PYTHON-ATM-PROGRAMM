@@ -15,6 +15,7 @@ Features:
 - Wrong current-PIN entries in Change PIN count toward the same lockout as failed logins, so the PIN cannot be brute-forced through the change-PIN option
 - The starting PIN and max-attempts limit are validated when an ATM is created, so a bad value cannot lock the account instantly or crash the lockout check
 - A deposit that would overflow the balance to infinity is rejected, so the saved balance can never become non-finite and reset to 0 on restart
+- If saving fails (e.g. a disk error), a deposit, withdrawal or PIN change is rolled back in memory too, so the app never shows a balance, history entry or PIN that was not actually saved
 
 """
 
@@ -105,9 +106,16 @@ class ATM:
             raise ValueError("Current PIN is incorrect.")
         if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isascii() or not new_pin.isdigit():
             raise ValueError("New PIN must be a 4-digit number.")
+        previous_pin = self._pin
+        previous_failed_attempts = self._failed_attempts
         self._failed_attempts = 0
         self._pin = new_pin
-        self._save_balance()
+        try:
+            self._save_balance()
+        except BaseException:
+            self._pin = previous_pin
+            self._failed_attempts = previous_failed_attempts
+            raise
         return True
 
     def check_balance(self):
@@ -124,9 +132,15 @@ class ATM:
         new_balance = round(self.balance + amount, 2)
         if not math.isfinite(new_balance):
             raise ValueError("Deposit amount is too large.")
+        previous_balance = self.balance
         self.balance = new_balance
         self.history.append(f"Deposited {amount}")
-        self._save_balance()
+        try:
+            self._save_balance()
+        except BaseException:
+            self.balance = previous_balance
+            self.history.pop()
+            raise
         return self.balance
 
     def withdraw(self, amount):
@@ -139,9 +153,15 @@ class ATM:
             raise ValueError("Withdrawal amount must be positive.")
         if amount > self.balance:
             raise ValueError("Insufficient funds.")
+        previous_balance = self.balance
         self.balance = round(self.balance - amount, 2)
         self.history.append(f"Withdrew {amount}")
-        self._save_balance()
+        try:
+            self._save_balance()
+        except BaseException:
+            self.balance = previous_balance
+            self.history.pop()
+            raise
         return self.balance
 
     def get_history(self):
