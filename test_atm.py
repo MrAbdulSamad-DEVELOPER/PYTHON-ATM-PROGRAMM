@@ -299,6 +299,35 @@ class TestATM(unittest.TestCase):
         fresh = ATM(balance_file=self.tmp.name)
         self.assertEqual(fresh.check_balance(), 1e308)
 
+    def test_failed_save_rolls_back_deposit_and_withdrawal(self):
+        self.atm.deposit(250)
+        original_dump = json.dump
+        def crashing_dump(*args, **kwargs):
+            raise OSError("simulated disk failure")
+        json.dump = crashing_dump
+        try:
+            with self.assertRaises(OSError):
+                self.atm.deposit(10)
+            with self.assertRaises(OSError):
+                self.atm.withdraw(10)
+        finally:
+            json.dump = original_dump
+        self.assertEqual(self.atm.check_balance(), 250)
+        self.assertEqual(self.atm.get_history(), ["Deposited 250"])
+
+    def test_failed_save_rolls_back_pin_change(self):
+        original_dump = json.dump
+        def crashing_dump(*args, **kwargs):
+            raise OSError("simulated disk failure")
+        json.dump = crashing_dump
+        try:
+            with self.assertRaises(OSError):
+                self.atm.change_pin("1234", "9999")
+        finally:
+            json.dump = original_dump
+        self.assertTrue(self.atm.authenticate("1234"))
+        self.assertFalse(self.atm.authenticate("9999"))
+
 
 if __name__ == "__main__":
     unittest.main()
