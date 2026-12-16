@@ -16,6 +16,7 @@ Features:
 - The starting PIN and max-attempts limit are validated when an ATM is created, so a bad value cannot lock the account instantly or crash the lockout check
 - A deposit that would overflow the balance to infinity is rejected, so the saved balance can never become non-finite and reset to 0 on restart
 - If saving fails (e.g. a disk error), a deposit, withdrawal or PIN change is rolled back in memory too, so the app never shows a balance, history entry or PIN that was not actually saved
+- The balance file path is validated when an ATM is created, so a missing or empty path fails immediately with a clear error instead of crashing later on save
 
 """
 
@@ -37,6 +38,11 @@ class ATM:
             raise TypeError("Max attempts must be an integer.")
         if max_attempts < 1:
             raise ValueError("Max attempts must be at least 1.")
+        if not isinstance(balance_file, (str, os.PathLike)):
+            raise TypeError("Balance file must be a path string.")
+        balance_file = os.fspath(balance_file)
+        if not balance_file:
+            raise ValueError("Balance file must not be empty.")
         self._pin = pin
         self.balance_file = balance_file
         self.max_attempts = max_attempts
