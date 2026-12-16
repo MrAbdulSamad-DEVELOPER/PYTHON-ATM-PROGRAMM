@@ -328,6 +328,15 @@ class TestATM(unittest.TestCase):
         self.assertTrue(self.atm.authenticate("1234"))
         self.assertFalse(self.atm.authenticate("9999"))
 
+    def test_invalid_balance_file_type_fails(self):
+        for bad_path in (None, 123, ["balance.json"]):
+            with self.assertRaises(TypeError):
+                ATM(balance_file=bad_path)
+
+    def test_empty_balance_file_path_fails(self):
+        with self.assertRaises(ValueError):
+            ATM(balance_file="")
+
 
 if __name__ == "__main__":
     unittest.main()
