@@ -17,6 +17,7 @@ Features:
 - A deposit that would overflow the balance to infinity is rejected, so the saved balance can never become non-finite and reset to 0 on restart
 - If saving fails (e.g. a disk error), a deposit, withdrawal or PIN change is rolled back in memory too, so the app never shows a balance, history entry or PIN that was not actually saved
 - The balance file path is validated when an ATM is created, so a missing or empty path fails immediately with a clear error instead of crashing later on save
+- Changing the PIN to the same PIN is rejected, so a "successful" change always means the PIN actually changed
 
 """
 
@@ -112,6 +113,8 @@ class ATM:
             raise ValueError("Current PIN is incorrect.")
         if not isinstance(new_pin, str) or len(new_pin) != 4 or not new_pin.isascii() or not new_pin.isdigit():
             raise ValueError("New PIN must be a 4-digit number.")
+        if new_pin == self._pin:
+            raise ValueError("New PIN must be different from the current PIN.")
         previous_pin = self._pin
         previous_failed_attempts = self._failed_attempts
         self._failed_attempts = 0
