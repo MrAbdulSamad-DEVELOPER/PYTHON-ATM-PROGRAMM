@@ -337,6 +337,19 @@ class TestATM(unittest.TestCase):
         with self.assertRaises(ValueError):
             ATM(balance_file="")
 
+    def test_change_pin_to_same_pin_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.atm.change_pin("1234", "1234")
+        self.assertTrue(self.atm.authenticate("1234"))
+
+    def test_rejected_same_pin_change_does_not_count_toward_lockout(self):
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertFalse(self.atm.authenticate("0000"))
+        with self.assertRaises(ValueError):
+            self.atm.change_pin("1234", "1234")
+        self.assertFalse(self.atm.locked)
+        self.assertTrue(self.atm.authenticate("1234"))
+
 
 if __name__ == "__main__":
     unittest.main()
