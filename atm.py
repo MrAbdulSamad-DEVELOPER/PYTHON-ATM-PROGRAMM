@@ -18,6 +18,7 @@ Features:
 - If saving fails (e.g. a disk error), a deposit, withdrawal or PIN change is rolled back in memory too, so the app never shows a balance, history entry or PIN that was not actually saved
 - The balance file path is validated when an ATM is created, so a missing or empty path fails immediately with a clear error instead of crashing later on save
 - Changing the PIN to the same PIN is rejected, so a "successful" change always means the PIN actually changed
+- `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
 
 """
 
@@ -95,6 +96,10 @@ class ATM:
     @property
     def locked(self):
         return self._failed_attempts >= self.max_attempts
+
+    @property
+    def remaining_attempts(self):
+        return max(0, self.max_attempts - self._failed_attempts)
 
     def authenticate(self, pin):
         if self.locked:
