@@ -350,6 +350,19 @@ class TestATM(unittest.TestCase):
         self.assertFalse(self.atm.locked)
         self.assertTrue(self.atm.authenticate("1234"))
 
+    def test_remaining_attempts_counts_down_and_resets(self):
+        self.assertEqual(self.atm.remaining_attempts, 3)
+        self.assertFalse(self.atm.authenticate("0000"))
+        self.assertEqual(self.atm.remaining_attempts, 2)
+        self.assertTrue(self.atm.authenticate("1234"))
+        self.assertEqual(self.atm.remaining_attempts, 3)
+
+    def test_remaining_attempts_never_goes_below_zero_when_locked(self):
+        for _ in range(5):
+            self.assertFalse(self.atm.authenticate("0000"))
+        self.assertTrue(self.atm.locked)
+        self.assertEqual(self.atm.remaining_attempts, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

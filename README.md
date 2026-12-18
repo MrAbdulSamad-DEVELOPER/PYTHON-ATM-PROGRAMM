@@ -21,6 +21,7 @@ A simple ATM simulator written in Python.
 - A deposit that would overflow the balance to infinity is rejected, so the saved balance can never reset to 0 on restart
 - If saving fails, a deposit, withdrawal or PIN change is rolled back in memory too, so the app never shows a change that was not actually saved
 - Changing the PIN to the same PIN is rejected, so a successful change always means the PIN actually changed
+- `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
 - The balance file path is validated when the ATM is created, so a missing or empty path fails immediately with a clear error
 
 ## Run it
@@ -38,5 +39,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (51 tests)
+- `test_atm.py` — unit tests (53 tests)
 - `balance.json` — created automatically to store the balance and transaction history
