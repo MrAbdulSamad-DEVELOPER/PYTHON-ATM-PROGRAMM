@@ -19,6 +19,7 @@ Features:
 - The balance file path is validated when an ATM is created, so a missing or empty path fails immediately with a clear error instead of crashing later on save
 - Changing the PIN to the same PIN is rejected, so a "successful" change always means the PIN actually changed
 - `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
+- `mini_statement(limit)` returns only the most recent transactions (newest last), like a real ATM mini statement, instead of the whole history
 
 """
 
@@ -180,6 +181,13 @@ class ATM:
 
     def get_history(self):
         return list(self.history)
+
+    def mini_statement(self, limit=5):
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise TypeError("Limit must be an integer.")
+        if limit < 1:
+            raise ValueError("Limit must be at least 1.")
+        return list(self.history[-limit:])
 
 
 def main():

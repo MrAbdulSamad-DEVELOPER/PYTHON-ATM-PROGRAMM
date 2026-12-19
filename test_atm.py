@@ -363,6 +363,21 @@ class TestATM(unittest.TestCase):
         self.assertTrue(self.atm.locked)
         self.assertEqual(self.atm.remaining_attempts, 0)
 
+    def test_mini_statement_returns_most_recent_transactions(self):
+        self.atm.deposit(100)
+        self.atm.deposit(50)
+        self.atm.withdraw(20)
+        self.assertEqual(self.atm.mini_statement(2), ["Deposited 50", "Withdrew 20"])
+        self.assertEqual(len(self.atm.mini_statement()), 3)
+
+    def test_mini_statement_rejects_bad_limit(self):
+        with self.assertRaises(ValueError):
+            self.atm.mini_statement(0)
+        with self.assertRaises(TypeError):
+            self.atm.mini_statement("5")
+        with self.assertRaises(TypeError):
+            self.atm.mini_statement(True)
+
 
 if __name__ == "__main__":
     unittest.main()
