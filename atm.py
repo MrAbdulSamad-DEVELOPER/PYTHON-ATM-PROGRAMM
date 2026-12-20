@@ -20,6 +20,7 @@ Features:
 - Changing the PIN to the same PIN is rejected, so a "successful" change always means the PIN actually changed
 - `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
 - `mini_statement(limit)` returns only the most recent transactions (newest last), like a real ATM mini statement, instead of the whole history
+- `transaction_totals()` summarises total deposits and withdrawals from the history, ignoring malformed saved entries
 
 """
 
@@ -188,6 +189,22 @@ class ATM:
         if limit < 1:
             raise ValueError("Limit must be at least 1.")
         return list(self.history[-limit:])
+
+    def transaction_totals(self):
+        totals = {"deposited": 0.0, "withdrew": 0.0}
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            key = "deposited" if parts[0] == "Deposited" else "withdrew"
+            totals[key] = round(totals[key] + amount, 2)
+        return totals
 
 
 def main():

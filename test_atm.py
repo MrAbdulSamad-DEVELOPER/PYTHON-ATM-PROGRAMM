@@ -378,6 +378,18 @@ class TestATM(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.atm.mini_statement(True)
 
+    def test_transaction_totals_sums_deposits_and_withdrawals(self):
+        self.assertEqual(self.atm.transaction_totals(), {"deposited": 0.0, "withdrew": 0.0})
+        self.atm.deposit(100.10)
+        self.atm.deposit(50.20)
+        self.atm.withdraw(20.05)
+        self.assertEqual(self.atm.transaction_totals(), {"deposited": 150.3, "withdrew": 20.05})
+
+    def test_transaction_totals_ignores_malformed_history_entries(self):
+        self.atm.deposit(100)
+        self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf", "Note 10", "Deposited"])
+        self.assertEqual(self.atm.transaction_totals(), {"deposited": 100.0, "withdrew": 0.0})
+
 
 if __name__ == "__main__":
     unittest.main()
