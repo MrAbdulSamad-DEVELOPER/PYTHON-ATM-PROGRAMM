@@ -24,6 +24,7 @@ A simple ATM simulator written in Python.
 - `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
 - `mini_statement(limit)` returns only the most recent transactions (newest last), like a real ATM mini statement
 - `transaction_totals()` summarises total deposits and withdrawals from the history, ignoring malformed saved entries
+- `largest_transaction()` reports the single biggest deposit or withdrawal in the history (or `None` when there is none), ignoring malformed saved entries
 - The balance file path is validated when the ATM is created, so a missing or empty path fails immediately with a clear error
 
 ## Run it
@@ -41,5 +42,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (57 tests)
+- `test_atm.py` — unit tests (59 tests)
 - `balance.json` — created automatically to store the balance and transaction history
