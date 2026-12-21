@@ -21,6 +21,7 @@ Features:
 - `remaining_attempts` reports how many PIN tries are left before lockout, so a menu can warn the user before the account locks
 - `mini_statement(limit)` returns only the most recent transactions (newest last), like a real ATM mini statement, instead of the whole history
 - `transaction_totals()` summarises total deposits and withdrawals from the history, ignoring malformed saved entries
+- `largest_transaction()` reports the single biggest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
 
 """
 
@@ -205,6 +206,22 @@ class ATM:
             key = "deposited" if parts[0] == "Deposited" else "withdrew"
             totals[key] = round(totals[key] + amount, 2)
         return totals
+
+    def largest_transaction(self):
+        largest = None
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            if largest is None or amount > largest["amount"]:
+                largest = {"type": parts[0], "amount": round(amount, 2)}
+        return largest
 
 
 def main():

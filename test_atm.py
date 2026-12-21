@@ -390,6 +390,20 @@ class TestATM(unittest.TestCase):
         self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf", "Note 10", "Deposited"])
         self.assertEqual(self.atm.transaction_totals(), {"deposited": 100.0, "withdrew": 0.0})
 
+    def test_largest_transaction_returns_biggest_entry(self):
+        self.assertIsNone(self.atm.largest_transaction())
+        self.atm.deposit(100)
+        self.atm.deposit(250.50)
+        self.atm.withdraw(80)
+        self.assertEqual(self.atm.largest_transaction(), {"type": "Deposited", "amount": 250.5})
+
+    def test_largest_transaction_ignores_malformed_history_entries(self):
+        self.atm.history.extend(["Deposited lots", "Withdrew -500", "Deposited inf", "Note 999"])
+        self.assertIsNone(self.atm.largest_transaction())
+        self.atm.deposit(40)
+        self.atm.history.append("Withdrew nan")
+        self.assertEqual(self.atm.largest_transaction(), {"type": "Deposited", "amount": 40.0})
+
 
 if __name__ == "__main__":
     unittest.main()
