@@ -223,6 +223,23 @@ class ATM:
                 largest = {"type": parts[0], "amount": round(amount, 2)}
         return largest
 
+    def average_transaction(self):
+        amounts = []
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            amounts.append(amount)
+        if not amounts:
+            return None
+        return round(sum(amounts) / len(amounts), 2)
+
 
 def main():
     atm = ATM()
