@@ -404,6 +404,20 @@ class TestATM(unittest.TestCase):
         self.atm.history.append("Withdrew nan")
         self.assertEqual(self.atm.largest_transaction(), {"type": "Deposited", "amount": 40.0})
 
+    def test_average_transaction_returns_mean_amount(self):
+        self.assertIsNone(self.atm.average_transaction())
+        self.atm.deposit(100)
+        self.atm.deposit(50)
+        self.atm.withdraw(30)
+        self.assertEqual(self.atm.average_transaction(), 60.0)
+
+    def test_average_transaction_ignores_malformed_history_entries(self):
+        self.atm.history.extend(["Deposited lots", "Withdrew -500", "Deposited inf", "Note 999"])
+        self.assertIsNone(self.atm.average_transaction())
+        self.atm.deposit(40)
+        self.atm.history.append("Withdrew nan")
+        self.assertEqual(self.atm.average_transaction(), 40.0)
+
 
 if __name__ == "__main__":
     unittest.main()
