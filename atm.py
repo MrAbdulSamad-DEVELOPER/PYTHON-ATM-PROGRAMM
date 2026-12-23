@@ -24,7 +24,6 @@ Features:
 - `largest_transaction()` reports the single biggest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
 - `smallest_transaction()` reports the single smallest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
 
-
 """
 
 import json
@@ -309,4 +308,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-- 
+-
