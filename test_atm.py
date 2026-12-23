@@ -418,6 +418,20 @@ class TestATM(unittest.TestCase):
         self.atm.history.append("Withdrew nan")
         self.assertEqual(self.atm.average_transaction(), 40.0)
 
+    def test_smallest_transaction_returns_smallest_entry(self):
+        self.assertIsNone(self.atm.smallest_transaction())
+        self.atm.deposit(100)
+        self.atm.deposit(250.50)
+        self.atm.withdraw(30.25)
+        self.assertEqual(self.atm.smallest_transaction(), {"type": "Withdrew", "amount": 30.25})
+
+    def test_smallest_transaction_ignores_malformed_history_entries(self):
+        self.atm.history.extend(["Deposited lots", "Withdrew -1", "Deposited inf", "Note 1"])
+        self.assertIsNone(self.atm.smallest_transaction())
+        self.atm.deposit(40)
+        self.atm.history.append("Withdrew nan")
+        self.assertEqual(self.atm.smallest_transaction(), {"type": "Deposited", "amount": 40.0})
+
 
 if __name__ == "__main__":
     unittest.main()
