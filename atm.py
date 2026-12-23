@@ -22,6 +22,8 @@ Features:
 - `mini_statement(limit)` returns only the most recent transactions (newest last), like a real ATM mini statement, instead of the whole history
 - `transaction_totals()` summarises total deposits and withdrawals from the history, ignoring malformed saved entries
 - `largest_transaction()` reports the single biggest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
+- `smallest_transaction()` reports the single smallest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
+
 
 """
 
@@ -240,6 +242,22 @@ class ATM:
             return None
         return round(sum(amounts) / len(amounts), 2)
 
+    def smallest_transaction(self):
+        smallest = None
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            if smallest is None or amount < smallest["amount"]:
+                smallest = {"type": parts[0], "amount": round(amount, 2)}
+        return smallest
+
 
 def main():
     atm = ATM()
@@ -291,3 +309,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+- 
