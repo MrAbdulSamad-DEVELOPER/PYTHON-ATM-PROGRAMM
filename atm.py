@@ -255,7 +255,7 @@ class ATM:
                 continue
             if smallest is None or amount < smallest["amount"]:
                 smallest = {"type": parts[0], "amount": round(amount, 2)}
-return smallest
+        return smallest
 
     def history_by_type(self, kind):
         if kind not in ("Deposited", "Withdrew"):
