@@ -432,6 +432,19 @@ class TestATM(unittest.TestCase):
         self.atm.history.append("Withdrew nan")
         self.assertEqual(self.atm.smallest_transaction(), {"type": "Deposited", "amount": 40.0})
 
+    def test_history_by_type_returns_only_that_type(self):
+        self.atm.deposit(100)
+        self.atm.withdraw(30.25)
+        self.atm.deposit(50)
+        self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf"])
+        self.assertEqual(self.atm.history_by_type("Deposited"), ["Deposited 100", "Deposited 50"])
+        self.assertEqual(self.atm.history_by_type("Withdrew"), ["Withdrew 30.25"])
+
+    def test_history_by_type_rejects_unknown_type(self):
+        for kind in ("deposited", "Deposit", "", None):
+            with self.assertRaises(ValueError):
+                self.atm.history_by_type(kind)
+
 
 if __name__ == "__main__":
     unittest.main()
