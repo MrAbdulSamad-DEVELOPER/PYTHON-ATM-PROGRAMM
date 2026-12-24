@@ -255,7 +255,24 @@ class ATM:
                 continue
             if smallest is None or amount < smallest["amount"]:
                 smallest = {"type": parts[0], "amount": round(amount, 2)}
-        return smallest
+return smallest
+
+    def history_by_type(self, kind):
+        if kind not in ("Deposited", "Withdrew"):
+            raise ValueError("Transaction type must be 'Deposited' or 'Withdrew'.")
+        entries = []
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] != kind:
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            entries.append(entry)
+        return entries
 
 
 def main():
