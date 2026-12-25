@@ -445,6 +445,23 @@ class TestATM(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.atm.history_by_type(kind)
 
+    def test_transaction_count_counts_valid_entries_by_type(self):
+        self.assertEqual(self.atm.transaction_count(), 0)
+        self.atm.deposit(100)
+        self.atm.deposit(50)
+        self.atm.withdraw(30.25)
+        self.assertEqual(self.atm.transaction_count(), 3)
+        self.assertEqual(self.atm.transaction_count("Deposited"), 2)
+        self.assertEqual(self.atm.transaction_count("Withdrew"), 1)
+
+    def test_transaction_count_ignores_malformed_and_rejects_unknown_type(self):
+        self.atm.deposit(100)
+        self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf", "Note 10"])
+        self.assertEqual(self.atm.transaction_count(), 1)
+        for kind in ("deposited", "Deposit", "", 123):
+            with self.assertRaises(ValueError):
+                self.atm.transaction_count(kind)
+
 
 if __name__ == "__main__":
     unittest.main()
