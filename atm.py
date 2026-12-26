@@ -24,6 +24,7 @@ Features:
 - `largest_transaction()` reports the single biggest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
 - `smallest_transaction()` reports the single smallest deposit or withdrawal in the history (or None when there is none), ignoring malformed saved entries
 - `transaction_count(kind=None)` counts valid history entries, optionally only deposits or only withdrawals, ignoring malformed saved entries
+- `last_transaction()` returns the most recent valid history entry, or None
 
 """
 
@@ -307,6 +308,21 @@ class ATM:
 
     def has_sufficient_balance(self, amount):
         return isinstance(amount, (int, float)) and not isinstance(amount, bool) and math.isfinite(amount) and amount > 0 and self.balance >= amount
+
+
+
+    def last_transaction(self):
+        for entry in reversed(self.history):
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if math.isfinite(amount) and amount > 0:
+                return entry
+        return None
 
 
 def main():
