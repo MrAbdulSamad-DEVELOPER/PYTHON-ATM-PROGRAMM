@@ -304,6 +304,11 @@ class ATM:
         return entries
 
 
+
+    def has_sufficient_balance(self, amount):
+        return isinstance(amount, (int, float)) and not isinstance(amount, bool) and math.isfinite(amount) and amount > 0 and self.balance >= amount
+
+
 def main():
     atm = ATM()
     for _ in range(MAX_PIN_ATTEMPTS):
