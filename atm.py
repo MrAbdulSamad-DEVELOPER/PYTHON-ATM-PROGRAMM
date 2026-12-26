@@ -277,6 +277,15 @@ class ATM:
             count += 1
         return count
 
+    def net_flow(self):
+        """Return total deposits minus total withdrawals.
+
+        Positive means more money went in than came out; malformed
+        saved history entries are ignored, like transaction_totals().
+        """
+        totals = self.transaction_totals()
+        return round(totals["deposited"] - totals["withdrew"], 2)
+
     def history_by_type(self, kind):
         if kind not in ("Deposited", "Withdrew"):
             raise ValueError("Transaction type must be 'Deposited' or 'Withdrew'.")
