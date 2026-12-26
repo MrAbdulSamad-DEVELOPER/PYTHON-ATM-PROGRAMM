@@ -475,5 +475,20 @@ class TestATM(unittest.TestCase):
         self.assertEqual(self.atm.net_flow(), 40.0)
 
 
+
+    def test_has_sufficient_balance_true(self):
+        self.atm.deposit(500)
+        self.assertTrue(self.atm.has_sufficient_balance(500))
+        self.assertTrue(self.atm.has_sufficient_balance(1))
+
+    def test_has_sufficient_balance_false(self):
+        self.atm.deposit(100)
+        self.assertFalse(self.atm.has_sufficient_balance(101))
+        self.assertFalse(self.atm.has_sufficient_balance(0))
+        self.assertFalse(self.atm.has_sufficient_balance(-5))
+        self.assertFalse(self.atm.has_sufficient_balance("50"))
+        self.assertFalse(self.atm.has_sufficient_balance(True))
+
+
 if __name__ == "__main__":
     unittest.main()
