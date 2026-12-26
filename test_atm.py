@@ -490,5 +490,19 @@ class TestATM(unittest.TestCase):
         self.assertFalse(self.atm.has_sufficient_balance(True))
 
 
+
+    def test_last_transaction_none_when_empty(self):
+        self.assertIsNone(self.atm.last_transaction())
+        self.atm.history.append("garbage entry here")
+        self.assertIsNone(self.atm.last_transaction())
+
+    def test_last_transaction_returns_latest_valid(self):
+        self.atm.deposit(500)
+        self.atm.withdraw(200)
+        self.assertEqual(self.atm.last_transaction(), "Withdrew 200.00")
+        self.atm.history.append("Deposited notanumber")
+        self.assertEqual(self.atm.last_transaction(), "Withdrew 200.00")
+
+
 if __name__ == "__main__":
     unittest.main()
