@@ -31,6 +31,7 @@ A simple ATM simulator written in Python.
 - `transaction_count(kind=None)` counts valid history entries, optionally only deposits or only withdrawals, ignoring malformed saved entries; any other kind is rejected
 - `net_flow()` returns total deposits minus total withdrawals, ignoring malformed saved entries
 - The balance file path is validated when the ATM is created, so a missing or empty path fails immediately with a clear error
+- `has_sufficient_balance(amount)` checks whether a valid positive amount is covered by the current balance
 
 ## Run it
 
@@ -47,5 +48,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (69 tests)
+- `test_atm.py` — unit tests (71 tests)
 - `balance.json` — created automatically to store the balance and transaction history
