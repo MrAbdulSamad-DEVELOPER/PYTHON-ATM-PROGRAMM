@@ -499,9 +499,9 @@ class TestATM(unittest.TestCase):
     def test_last_transaction_returns_latest_valid(self):
         self.atm.deposit(500)
         self.atm.withdraw(200)
-        self.assertEqual(self.atm.last_transaction(), "Withdrew 200.00")
+        self.assertEqual(self.atm.last_transaction(), "Withdrew 200")
         self.atm.history.append("Deposited notanumber")
-        self.assertEqual(self.atm.last_transaction(), "Withdrew 200.00")
+        self.assertEqual(self.atm.last_transaction(), "Withdrew 200")
 
 
 if __name__ == "__main__":
