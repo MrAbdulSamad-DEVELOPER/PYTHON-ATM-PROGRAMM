@@ -462,6 +462,18 @@ class TestATM(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.atm.transaction_count(kind)
 
+    def test_net_flow_is_deposits_minus_withdrawals(self):
+        self.assertEqual(self.atm.net_flow(), 0.0)
+        self.atm.deposit(100)
+        self.atm.deposit(50.50)
+        self.atm.withdraw(30.25)
+        self.assertEqual(self.atm.net_flow(), 120.25)
+
+    def test_net_flow_ignores_malformed_history_entries(self):
+        self.atm.deposit(40)
+        self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf", "Note 10"])
+        self.assertEqual(self.atm.net_flow(), 40.0)
+
 
 if __name__ == "__main__":
     unittest.main()
