@@ -504,5 +504,25 @@ class TestATM(unittest.TestCase):
         self.assertEqual(self.atm.last_transaction(), "Withdrew 200")
 
 
+
+    def test_history_summary_empty(self):
+        summary = self.atm.history_summary()
+        self.assertEqual(summary["count"], 0)
+        self.assertEqual(summary["net_flow"], 0.0)
+        self.assertIsNone(summary["largest"])
+        self.assertIsNone(summary["last"])
+
+    def test_history_summary_combines_history_stats(self):
+        self.atm.deposit(100)
+        self.atm.withdraw(30)
+        summary = self.atm.history_summary()
+        self.assertEqual(summary["count"], 2)
+        self.assertEqual(summary["deposited"], 100.0)
+        self.assertEqual(summary["withdrew"], 30.0)
+        self.assertEqual(summary["net_flow"], 70.0)
+        self.assertEqual(summary["average"], 65.0)
+        self.assertEqual(summary["last"], "Withdrew 30")
+
+
 if __name__ == "__main__":
     unittest.main()
