@@ -33,6 +33,7 @@ A simple ATM simulator written in Python.
 - The balance file path is validated when the ATM is created, so a missing or empty path fails immediately with a clear error
 - `has_sufficient_balance(amount)` checks whether a valid positive amount is covered by the current balance
 - `last_transaction()` returns the most recent valid history entry, or `None` when there is none
+- `history_summary()` returns count, totals, net flow, largest, smallest, average and last transaction in one dict, ignoring malformed saved entries
 
 ## Run it
 
@@ -49,5 +50,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (73 tests)
+- `test_atm.py` — unit tests (75 tests)
 - `balance.json` — created automatically to store the balance and transaction history
