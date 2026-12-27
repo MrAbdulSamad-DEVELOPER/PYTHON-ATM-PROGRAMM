@@ -325,6 +325,20 @@ class ATM:
         return None
 
 
+    def history_summary(self):
+        totals = self.transaction_totals()
+        return {
+            "count": self.transaction_count(),
+            "deposited": totals["deposited"],
+            "withdrew": totals["withdrew"],
+            "net_flow": self.net_flow(),
+            "largest": self.largest_transaction(),
+            "smallest": self.smallest_transaction(),
+            "average": self.average_transaction(),
+            "last": self.last_transaction(),
+        }
+
+
 def main():
     atm = ATM()
     for _ in range(MAX_PIN_ATTEMPTS):
