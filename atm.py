@@ -338,6 +338,35 @@ class ATM:
             "last": self.last_transaction(),
         }
 
+    def median_transaction(self):
+        """Return the median valid transaction amount, or None.
+
+        The median is the middle amount once valid deposits and
+        withdrawals are sorted, so one unusually large transaction
+        does not skew it the way it skews the average. Malformed
+        saved history entries are ignored, like the other
+        history statistics.
+        """
+        amounts = []
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if not math.isfinite(amount) or amount <= 0:
+                continue
+            amounts.append(amount)
+        if not amounts:
+            return None
+        amounts.sort()
+        middle = len(amounts) // 2
+        if len(amounts) % 2:
+            return round(amounts[middle], 2)
+        return round((amounts[middle - 1] + amounts[middle]) / 2, 2)
+
 
 def main():
     atm = ATM()
