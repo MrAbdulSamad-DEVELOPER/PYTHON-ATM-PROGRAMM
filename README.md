@@ -34,6 +34,7 @@ A simple ATM simulator written in Python.
 - `has_sufficient_balance(amount)` checks whether a valid positive amount is covered by the current balance
 - `last_transaction()` returns the most recent valid history entry, or `None` when there is none
 - `history_summary()` returns count, totals, net flow, largest, smallest, average and last transaction in one dict, ignoring malformed saved entries
+- `median_transaction()` returns the median valid deposit/withdrawal amount (or `None` when there is none), so one unusually large transaction does not skew it like the average; malformed saved entries are ignored
 
 ## Run it
 
@@ -50,5 +51,5 @@ python -m unittest test_atm.py -v
 ## Project structure
 
 - `atm.py` — the ATM class and the command-line menu
-- `test_atm.py` — unit tests (75 tests)
+- `test_atm.py` — unit tests (77 tests)
 - `balance.json` — created automatically to store the balance and transaction history

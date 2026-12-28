@@ -523,6 +523,20 @@ class TestATM(unittest.TestCase):
         self.assertEqual(summary["average"], 65.0)
         self.assertEqual(summary["last"], "Withdrew 30")
 
+    def test_median_transaction_odd_and_even_counts(self):
+        self.assertIsNone(self.atm.median_transaction())
+        self.atm.deposit(100)
+        self.atm.withdraw(30)
+        self.atm.deposit(50)
+        self.assertEqual(self.atm.median_transaction(), 50.0)
+        self.atm.withdraw(10)
+        self.assertEqual(self.atm.median_transaction(), 40.0)
+
+    def test_median_transaction_ignores_malformed_history_entries(self):
+        self.atm.deposit(40)
+        self.atm.history.extend(["Deposited lots", "Withdrew -5", "Deposited inf", "Note 10"])
+        self.assertEqual(self.atm.median_transaction(), 40.0)
+
 
 if __name__ == "__main__":
     unittest.main()
