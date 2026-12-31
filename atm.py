@@ -368,7 +368,7 @@ class ATM:
         return round((amounts[middle - 1] + amounts[middle]) / 2, 2)
 
 
-def transactions_at_least(self, min_amount):
+    def transactions_at_least(self, min_amount):
         """Return valid history entries of at least min_amount, oldest first."""
         if isinstance(min_amount, bool) or not isinstance(min_amount, (int, float)):
             raise TypeError("Minimum amount must be a number.")
