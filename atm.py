@@ -368,6 +368,26 @@ class ATM:
         return round((amounts[middle - 1] + amounts[middle]) / 2, 2)
 
 
+def transactions_at_least(self, min_amount):
+        """Return valid history entries of at least min_amount, oldest first."""
+        if isinstance(min_amount, bool) or not isinstance(min_amount, (int, float)):
+            raise TypeError("Minimum amount must be a number.")
+        if not math.isfinite(min_amount) or min_amount <= 0:
+            raise ValueError("Minimum amount must be a positive finite number.")
+        entries = []
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if math.isfinite(amount) and amount >= min_amount:
+                entries.append(entry)
+        return entries
+
+
 def main():
     atm = ATM()
     for _ in range(MAX_PIN_ATTEMPTS):

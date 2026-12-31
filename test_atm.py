@@ -538,5 +538,24 @@ class TestATM(unittest.TestCase):
         self.assertEqual(self.atm.median_transaction(), 40.0)
 
 
+    def test_transactions_at_least_filters_by_amount(self):
+        self.atm.deposit(100)
+        self.atm.withdraw(30)
+        self.atm.deposit(50)
+        self.assertEqual(self.atm.transactions_at_least(50), ["Deposited 100", "Deposited 50"])
+        self.assertEqual(self.atm.transactions_at_least(101), [])
+
+    def test_transactions_at_least_rejects_bad_minimum_and_ignores_malformed(self):
+        self.atm.deposit(40)
+        self.atm.history.extend(["Deposited lots", "Deposited inf", "Note 999"])
+        self.assertEqual(self.atm.transactions_at_least(10), ["Deposited 40"])
+        with self.assertRaises(TypeError):
+            self.atm.transactions_at_least("10")
+        with self.assertRaises(ValueError):
+            self.atm.transactions_at_least(0)
+        with self.assertRaises(ValueError):
+            self.atm.transactions_at_least(float("inf"))
+
+
 if __name__ == "__main__":
     unittest.main()
