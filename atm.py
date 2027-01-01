@@ -387,6 +387,25 @@ class ATM:
                 entries.append(entry)
         return entries
 
+    def first_transaction(self):
+        """Return the oldest valid history entry, or None.
+
+        The counterpart to last_transaction(): useful for showing
+        when account activity started. Malformed saved history
+        entries are skipped, like the other history helpers.
+        """
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if math.isfinite(amount) and amount > 0:
+                return entry
+        return None
+
 
 def main():
     atm = ATM()
