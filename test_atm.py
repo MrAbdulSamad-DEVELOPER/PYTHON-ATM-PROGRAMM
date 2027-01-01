@@ -556,6 +556,17 @@ class TestATM(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.atm.transactions_at_least(float("inf"))
 
+    def test_first_transaction_none_when_empty_or_only_malformed(self):
+        self.assertIsNone(self.atm.first_transaction())
+        self.atm.history.extend(["garbage entry here", "Deposited lots", "Withdrew -5"])
+        self.assertIsNone(self.atm.first_transaction())
+
+    def test_first_transaction_returns_oldest_valid(self):
+        self.atm.history.append("Note 999")
+        self.atm.deposit(500)
+        self.atm.withdraw(200)
+        self.assertEqual(self.atm.first_transaction(), "Deposited 500")
+
 
 if __name__ == "__main__":
     unittest.main()
