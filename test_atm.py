@@ -568,5 +568,26 @@ class TestATM(unittest.TestCase):
         self.assertEqual(self.atm.first_transaction(), "Deposited 500")
 
 
+    def test_transactions_at_most_filters_by_amount(self):
+        self.atm.deposit(100)
+        self.atm.withdraw(30)
+        self.atm.deposit(50)
+        self.assertEqual(self.atm.transactions_at_most(50), ["Withdrew 30", "Deposited 50"])
+        self.assertEqual(self.atm.transactions_at_most(29), [])
+
+    def test_transactions_at_most_rejects_bad_maximum_and_ignores_malformed(self):
+        self.atm.deposit(40)
+        self.atm.history.extend(["Deposited lots", "Deposited inf", "Note 5", "Withdrew -5"])
+        self.assertEqual(self.atm.transactions_at_most(100), ["Deposited 40"])
+        with self.assertRaises(TypeError):
+            self.atm.transactions_at_most("100")
+        with self.assertRaises(TypeError):
+            self.atm.transactions_at_most(True)
+        with self.assertRaises(ValueError):
+            self.atm.transactions_at_most(0)
+        with self.assertRaises(ValueError):
+            self.atm.transactions_at_most(float("inf"))
+
+
 if __name__ == "__main__":
     unittest.main()
