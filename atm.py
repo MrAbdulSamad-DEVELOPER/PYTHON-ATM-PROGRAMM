@@ -407,6 +407,31 @@ class ATM:
         return None
 
 
+    def transactions_at_most(self, max_amount):
+        """Return valid history entries of at most max_amount, oldest first.
+
+        The counterpart to transactions_at_least(): useful for
+        auditing small everyday deposits and withdrawals without
+        the large ones. Malformed saved entries are ignored.
+        """
+        if isinstance(max_amount, bool) or not isinstance(max_amount, (int, float)):
+            raise TypeError("Maximum amount must be a number.")
+        if not math.isfinite(max_amount) or max_amount <= 0:
+            raise ValueError("Maximum amount must be a positive finite number.")
+        entries = []
+        for entry in self.history:
+            parts = entry.split()
+            if len(parts) != 2 or parts[0] not in ("Deposited", "Withdrew"):
+                continue
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                continue
+            if math.isfinite(amount) and 0 < amount <= max_amount:
+                entries.append(entry)
+        return entries
+
+
 def main():
     atm = ATM()
     for _ in range(MAX_PIN_ATTEMPTS):
